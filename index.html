@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>home ♡</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fde8f1;--dot:#f7c6dc;--card:#fffafd;--ink:#4a2b55;--pink:#ffc2dc;--mint:#bfeedd;--sky:#c6e2ff;--butter:#ffe9a8;--lilac:#e0cdfa;--peach:#ffd2bd;--chip:#4a2b55}
+@media (prefers-color-scheme:dark){:root{--bg:#261a33;--dot:#3d2a50;--card:#33244a;--ink:#fbe9f5}}
+*{box-sizing:border-box;margin:0}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg) radial-gradient(var(--dot) 3px,transparent 4px) 0 0/34px 34px;padding:40px 16px}
+header{text-align:center;margin-bottom:32px}
+h1,h2{font-family:Fredoka,system-ui,sans-serif;font-weight:600}
+h1{font-size:2.2rem}
+.cat{font-size:1.5rem;display:inline-block;background:var(--card);border:3px solid var(--ink);border-radius:50% 50% 45% 45%;padding:26px 18px;margin-bottom:12px;white-space:nowrap}
+main{max-width:860px;margin:auto;columns:2 320px;column-gap:20px}
+section{break-inside:avoid;background:var(--card);border:3px solid var(--ink);border-radius:26px;box-shadow:6px 6px 0 var(--c);padding:18px;margin-bottom:24px}
+h2{font-size:1.25rem;margin-bottom:12px}
+ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+a{display:block;background:var(--c);color:var(--chip);text-decoration:none;font-weight:800;padding:8px 15px;border-radius:99px;border:2px solid transparent;transition:transform .15s}
+a:hover{transform:rotate(-3deg) scale(1.07);border-color:var(--chip)}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+form{max-width:420px;margin:18px auto 0}
+input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:99px;padding:12px 20px}
+input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){a{transition:none}a:hover{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="cat" aria-hidden="true">^ • ﻌ • ^</div>
+  <h1 id="time">&nbsp;</h1>
+  <p id="hello">&nbsp;</p>
+  <form action="https://www.google.com/search" role="search">
+    <input type="search" name="q" placeholder="search something..." aria-label="Search Google" required autofocus>
+  </form>
+</header>
+<main></main>
+<script>
+// Edit your links here: [name, url]
+const groups = [
+  ["🌐 browsers", "sky", [
+    ["firefox","https://www.firefox.com/"],
+    ["helium","https://helium.computer/"],
+    ["brave","https://brave.com/"]]],
+  ["💌 socials", "pink", [
+    ["youtube","https://www.youtube.com/"],
+    ["crunchyroll","https://www.crunchyroll.com/"],
+    ["twitter","https://x.com/"],
+    ["reddit","https://www.reddit.com/"],
+    ["instagram","https://www.instagram.com/"],
+    ["whatsapp web","https://web.whatsapp.com/"],
+    ["pinterest","https://www.pinterest.com/"]]],
+  ["✨ ai", "lilac", [
+    ["gemini","https://gemini.google.com/"],
+    ["claude","https://claude.ai/"],
+    ["chatgpt","https://chatgpt.com/"]]],
+  ["🛍️ shopping", "peach", [
+    ["shopee","https://shopee.com.br/"],
+    ["shein","https://br.shein.com/"],
+    ["amazon","https://www.amazon.com.br/"],
+    ["mercado livre","https://www.mercadolivre.com.br/"]]],
+  ["🧰 useful links", "butter", [
+    ["yt-dlp · Couleur Tweak Tips","https://ctt.cx/software/yt-dlp/"],
+    ["ihatepdf","https://www.ihatepdf.cv/"]]],
+  ["🎓 uni", "mint", [
+    ["suap","https://suap.ifsp.edu.br/"],
+    ["moodle","https://moodle2.jcr.ifsp.edu.br/"],
+    ["mapeamento cultural","https://cepin-jcr.github.io/mapeamento-cultural/"],
+    ["my github","https://github.com/daniiya10"]]],
+  ["🎮 games", "sky", [
+    ["roblox","https://www.roblox.com/"],
+    ["krillion","https://krillion.io/"],
+    ["mcdle","https://mcdle.net/"],
+    ["scrambld","https://scrambld.wtf/"]]]
+];
+document.querySelector("main").innerHTML = groups.map(([title, color, links]) =>
+  `<section style="--c:var(--${color})"><h2>${title}</h2><ul>` +
+  links.map(([name, url]) => `<li><a href="${url}" target="_blank" rel="noopener">${name}</a></li>`).join("") +
+  `</ul></section>`).join("");
+
+function tick() {
+  const now = new Date(), h = now.getHours();
+  document.querySelector("#time").textContent = now.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+  const msg = h < 5 ? "go to sleep 🌙" : h < 12 ? "good morning 🌷" : h < 18 ? "good afternoon ☀️" : "good evening ✨";
+  document.querySelector("#hello").textContent = msg + " · " + now.toLocaleDateString("en", {weekday: "long", month: "long", day: "numeric"});
+}
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
