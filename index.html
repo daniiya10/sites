@@ -25,6 +25,13 @@ a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 form{max-width:420px;margin:18px auto 0}
 input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:99px;padding:12px 20px}
 input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details{max-width:420px;margin:0 auto 24px;text-align:center;font-weight:800}
+summary{cursor:pointer}
+#add{display:grid;gap:8px;margin:12px 0}
+button{font:inherit;cursor:pointer;color:var(--chip);background:var(--pink);border:2px solid var(--chip);border-radius:99px;padding:6px 14px}
+li{display:flex;align-items:center;gap:2px}
+.x{display:none;padding:0 8px}
+body:has(details[open]) .x{display:block}
 @media (prefers-reduced-motion:reduce){a{transition:none}a:hover{transform:none}}
 </style>
 </head>
@@ -37,6 +44,18 @@ input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
     <input type="search" name="q" placeholder="search something..." aria-label="Search Google" required autofocus>
   </form>
 </header>
+<details>
+  <summary>➕ add a link</summary>
+  <form id="add">
+    <input name="title" placeholder="name" aria-label="Name" required>
+    <input name="url" placeholder="address, like example.com" aria-label="Address" required>
+    <input name="group" list="cards" placeholder="card (pick one or type a new one)" aria-label="Card" required>
+    <datalist id="cards"></datalist>
+    <button>save</button>
+  </form>
+  <button type="button" id="export">download backup</button>
+  <label>restore backup: <input type="file" id="import" accept=".json"></label>
+</details>
 <main></main>
 <script>
 // Edit your links here: [name, url]
@@ -90,10 +109,80 @@ const groups = [
     ["mcdle","https://mcdle.net/"],
     ["scrambld","https://scrambld.wtf/"]]]
 ];
-document.querySelector("main").innerHTML = groups.map(([title, color, links]) =>
-  `<section style="--c:var(--${color})"><h2>${title}</h2><ul>` +
-  links.map(([name, url]) => `<li><a href="${url}" target="_blank" rel="noopener">${name}</a></li>`).join("") +
-  `</ul></section>`).join("");
+// Links added on the page are saved in this browser
+const KEY = "myLinks";
+let added = [];
+try { added = JSON.parse(localStorage.getItem(KEY)) || []; } catch {}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(added)); }
+  catch { alert("couldn't save in this browser"); }
+  render();
+}
+
+function el(tag, props) {
+  return Object.assign(document.createElement(tag), props);
+}
+
+function render() {
+  const cards = groups.map(([title, color, links]) => ({title, color, links: links.map(([name, url]) => ({name, url}))}));
+  for (const link of added) {
+    let card = cards.find(c => c.title === link.group);
+    if (!card) cards.push(card = {title: link.group, color: "pink", links: []});
+    card.links.push(link);
+  }
+  document.querySelector("main").replaceChildren(...cards.map(card => {
+    const section = el("section", {});
+    section.style.setProperty("--c", `var(--${card.color})`);
+    const list = el("ul", {});
+    for (const link of card.links) {
+      const item = el("li", {});
+      item.append(el("a", {href: link.url, textContent: link.name, target: "_blank", rel: "noopener"}));
+      if (added.includes(link)) {
+        item.append(el("button", {className: "x", textContent: "×", title: "remove " + link.name,
+          onclick: () => { added = added.filter(l => l !== link); save(); }}));
+      }
+      list.append(item);
+    }
+    section.append(el("h2", {textContent: card.title}), list);
+    return section;
+  }));
+  document.querySelector("#cards").replaceChildren(...cards.map(c => el("option", {value: c.title})));
+}
+
+// accepts only web addresses; adds https:// if missing
+function clean(address) {
+  try {
+    const url = new URL(address.includes("://") ? address : "https://" + address);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : null;
+  } catch { return null; }
+}
+
+document.querySelector("#add").onsubmit = e => {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  const url = clean(data.get("url").trim());
+  if (!url) return alert("that address doesn't look right");
+  added.push({name: data.get("title").trim(), url, group: data.get("group").trim()});
+  save();
+  e.target.reset();
+};
+
+document.querySelector("#export").onclick = () => {
+  const file = new Blob([JSON.stringify(added, null, 2)], {type: "application/json"});
+  el("a", {href: URL.createObjectURL(file), download: "my-links.json"}).click();
+};
+
+document.querySelector("#import").onchange = async e => {
+  try {
+    const list = JSON.parse(await e.target.files[0].text());
+    added = list.filter(l => l.name && l.group && clean(l.url)).map(l => ({...l, url: clean(l.url)}));
+    save();
+  } catch { alert("that backup file couldn't be read"); }
+  e.target.value = "";
+};
+
+render();
 
 function tick() {
   const now = new Date(), h = now.getHours();
